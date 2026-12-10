@@ -1,13 +1,19 @@
 import { useState } from 'react'
 
-export default function AnggotaPage({ onNext }) {
-  const [namaKelompok, setNamaKelompok] = useState('')
-  const [namaPemimpin, setNamaPemimpin] = useState('')
-  const [namaBaru, setNamaBaru] = useState('')
-  const [anggotaTeman, setAnggotaTeman] = useState([])
-  const [setuju, setSetuju] = useState(false)
+export default function AnggotaPage({
+  initialNamaKelompok = '',
+  initialAnggota = [],
+  onNext,
+}) {
+  const pemimpinAwal = initialAnggota.find((a) => a.koordinator)?.nama || ''
+  const temanAwal = initialAnggota.filter((a) => !a.koordinator)
 
-  // Menggabungkan Pemimpin (urutan ke-1) dengan daftar teman yang ditambahkan
+  const [namaKelompok, setNamaKelompok] = useState(initialNamaKelompok)
+  const [namaPemimpin, setNamaPemimpin] = useState(pemimpinAwal)
+  const [namaBaru, setNamaBaru] = useState('')
+  const [anggotaTeman, setAnggotaTeman] = useState(temanAwal)
+  const [setuju, setSetuju] = useState(initialAnggota.length >= 2)
+
   const semuaAnggota = [
     ...(namaPemimpin.trim()
       ? [{ kode: 'PEMIMPIN', nama: namaPemimpin.trim(), koordinator: true }]
@@ -33,6 +39,14 @@ export default function AnggotaPage({ onNext }) {
 
   const bisaTambah = namaBaru.trim().length > 0 && semuaAnggota.length < 8
   const bisaLanjut = namaPemimpin.trim().length > 0 && semuaAnggota.length >= 2 && setuju
+
+  const handleLanjut = () => {
+    if (!bisaLanjut) return
+    onNext({
+      namaKelompokBaru: namaKelompok.trim(),
+      daftarAnggota: semuaAnggota,
+    })
+  }
 
   return (
     <section>
@@ -148,7 +162,7 @@ export default function AnggotaPage({ onNext }) {
 
       <button
         type="button"
-        onClick={onNext}
+        onClick={handleLanjut}
         disabled={!bisaLanjut}
         className={`mt-4 w-full rounded-lg py-2.5 text-sm font-semibold text-white transition ${
           bisaLanjut
